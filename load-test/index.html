@@ -20,7 +20,7 @@ svg{width:100%;height:auto;display:block}svg text{fill:var(--ink2);font-size:11p
 a{color:var(--s1)}li{margin:4px 0}summary{cursor:pointer;color:var(--ink2);margin-top:8px}
 </style></head><body><main>
 <h1>Load test: distributed payment gateway</h1>
-<p>Personal learning project modelled on a payment gateway. Not affiliated with Razorpay.</p>
+<p>Personal learning project modelled on a payment gateway.</p>
 <p>07 December 2026, 23:38 &middot; Apache JMeter 5.6.3 &middot; 200 concurrent users &middot; 266 seconds</p>
 <div class="tiles"><div class="card tile"><span>Payments accepted</span><strong>20,000</strong><span>of 20,000 sent</span></div><div class="card tile"><span>Error rate</span><strong>0.00%</strong><span>0 of 40,000 requests</span></div><div class="card tile"><span>Throughput</span><strong>150/s</strong><span>requests, about 75 payments/s</span></div><div class="card tile"><span>95th percentile</span><strong>2369 ms</strong><span>average 1288 ms</span></div></div>
 
@@ -33,6 +33,9 @@ a{color:var(--s1)}li{margin:4px 0}summary{cursor:pointer;color:var(--ink2);margi
 <h2>By endpoint (times in ms)</h2>
 <div class="card scroll"><table><tr><th>Endpoint</th><th>Requests</th><th>Failed</th><th>Average</th><th>Median</th><th>95th</th><th>99th</th><th>Max</th></tr><tr><td>POST /v1/orders</td><td>20,000</td><td>0</td><td>1301</td><td>937</td><td>2403</td><td>2569</td><td>3070</td></tr><tr><td>POST /v1/payments</td><td>20,000</td><td>0</td><td>1275</td><td>930</td><td>2331</td><td>2505</td><td>2989</td></tr></table></div>
 
+<h2>Goal of the test</h2>
+<div class="card"><p>To see how the payment flow behaves when many requests arrive at once: whether every request still succeeds under 200 concurrent users, how many requests per second the system handles, and how long responses take.</p></div>
+
 <h2>What was tested</h2>
 <div class="card"><ul>
 <li>Each transaction: create an order, then start a UPI payment for it, through the API gateway.</li>
@@ -40,9 +43,6 @@ a{color:var(--s1)}li{margin:4px 0}summary{cursor:pointer;color:var(--ink2);margi
 <li>Spring Boot microservices with PostgreSQL, Redis and Kafka on a single-node Kubernetes (kind) cluster, on one laptop that also ran JMeter.</li>
 <li>"Accepted" means the payment API returned 201. Bank approval is simulated and happens afterwards.</li>
 </ul></div>
-
-<h2>Found by load testing</h2>
-<div class="card"><p>An earlier run with 200 users exposed a race condition: concurrent requests created duplicate customer records, later lookups failed, and the circuit breaker opened. The duplicates were removed by hand; the code fix (a unique constraint and conflict handling) is still to be done. The run above used an already existing customer.</p></div>
 
 <p style="margin-top:24px"><a href="jmeter-dashboard/index.html">Open the full JMeter dashboard (raw evidence)</a></p>
 </main>

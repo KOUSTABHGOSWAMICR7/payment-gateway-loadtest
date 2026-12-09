@@ -3,67 +3,175 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Load test: distributed payment gateway</title>
 <style>
-:root{color-scheme:light dark;--page:#f9f9f9;--card:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--s1:#257de0;--s2:#f47230}
-@media (prefers-color-scheme:dark){:root{--page:#0b0b0b;--card:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--s1:#338ced;--s2:#e76624}}
-body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
-main{max-width:920px;margin:auto;padding:32px 16px}
-h1{margin:0 0 4px;font-size:28px}h2{font-size:17px;margin:32px 0 10px}
-p,.sub,.tile span{color:var(--ink2);margin:4px 0}
-.card{background:var(--card);border:1px solid var(--grid);border-radius:10px;padding:16px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:20px}
-.tile{display:flex;flex-direction:column}.tile strong{font-size:32px}
-.tile span{font-size:13px}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--grid)}th:first-child,td:first-child{text-align:left}
-svg{width:100%;height:auto;display:block}svg text{fill:var(--ink2);font-size:11px}
-.legend span{margin-right:16px;font-size:13px}.legend i{display:inline-block;width:12px;height:3px;margin-right:6px;vertical-align:middle}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.btn{border:1px solid var(--s1);border-radius:8px;padding:7px 14px;text-decoration:none;font-size:14px;white-space:nowrap}.btn:hover{background:var(--s1);color:#fff}svg text.bt{fill:var(--ink);font-size:13px;font-weight:600}.ep td,.ep th{text-align:left}code{font-size:13px}a{color:var(--s1)}li{margin:4px 0}summary{cursor:pointer;color:var(--ink2);margin-top:8px}
-</style></head><body><main>
-<div class="top"><h1>Load test: distributed payment gateway</h1><a class="btn" href="jmeter-dashboard/index.html">Open the full JMeter dashboard (raw evidence)</a></div>
+:root{color-scheme:light dark;--page:#f5f6f8;--card:#fff;--ink:#14161a;--ink2:#5f6672;--grid:#e4e6ea;--s1:#257de0;--s2:#f47230;--good:#15803d;--glow:rgba(37,125,224,.14);--shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06)}
+@media (prefers-color-scheme:dark){:root{--page:#0a0b0d;--card:#14161a;--ink:#eef0f3;--ink2:#9aa1ad;--grid:#262a31;--s1:#338ced;--s2:#e76624;--good:#3fb950;--glow:rgba(51,140,237,.20);--shadow:0 1px 2px rgba(0,0,0,.4)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.6 Inter,"Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+main{max-width:980px;margin:auto;padding:0 20px 64px}
+p{color:var(--ink2);margin:6px 0}
+code{font:13px/1.4 ui-monospace,"Cascadia Code",Consolas,monospace}
+
+/* hero */
+.hero{position:relative;padding:56px 0 8px}
+.hero:before{content:"";position:absolute;left:-30vw;right:-30vw;top:-40px;height:380px;z-index:-1;pointer-events:none;background:radial-gradient(620px 260px at 35% 30%,var(--glow),transparent 70%),radial-gradient(520px 220px at 75% 5%,rgba(244,114,48,.09),transparent 70%)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.kicker{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--s1);margin:0 0 8px}
+h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.15;letter-spacing:-.02em}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px}.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{font-size:13px;color:var(--ink2);background:var(--card);border:1px solid var(--grid);border-radius:999px;padding:4px 12px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--s1);color:#fff;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;box-shadow:0 6px 18px var(--glow);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 26px var(--glow)}
+
+/* cards and tiles */
+.card{background:var(--card);border:1px solid var(--grid);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:28px}
+.tile{position:relative;display:flex;flex-direction:column;gap:2px;overflow:hidden;transition:transform .25s,border-color .25s}
+.tile:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--s1),transparent)}
+.tile.good:before{background:linear-gradient(90deg,var(--good),transparent)}
+.tile:hover{transform:translateY(-3px);border-color:var(--s1)}
+.tile .label{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.tile strong{font-size:34px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:6px 0 2px}
+.tile .note{font-size:13px;color:var(--ink2)}
+.pill{position:absolute;top:16px;right:16px;font-size:12px;font-weight:600;color:var(--good);border:1px solid var(--good);border-radius:999px;padding:1px 10px}
+
+/* sections */
+section{margin-top:44px}
+h2{font-size:18px;margin:0 0 12px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+h2:before{content:"";flex:none;width:4px;height:18px;border-radius:2px;background:var(--s1)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+ul{margin:0;padding-left:20px;color:var(--ink2)}li{margin:6px 0}
+
+/* charts */
+.chart{position:relative}
+svg{width:100%;height:auto;display:block}
+svg text{fill:var(--ink2);font-size:11px}
+.legend{display:flex;gap:18px;font-size:13px;color:var(--ink2);margin-bottom:8px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.cross{stroke:var(--ink2);stroke-dasharray:3 3;opacity:0}
+.dot{opacity:0;stroke:var(--card);stroke-width:2}
+.chart.hover .cross,.chart.hover .dot{opacity:1}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--grid);border-radius:10px;padding:8px 12px;font-size:13px;box-shadow:var(--shadow);opacity:0;transition:opacity .15s;white-space:nowrap;transform:translate(-50%,-110%)}
+.chart.hover .tip{opacity:1}
+.tip b{display:block;margin-bottom:2px}.tip i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+
+/* tables */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
+th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--grid)}
+tbody tr:last-child td{border-bottom:0}
+th:first-child,td:first-child{text-align:left}
+tbody tr{transition:background .15s}tbody tr:hover{background:var(--glow)}
+.ep th,.ep td{text-align:left}
+.badge{font-size:12px;font-weight:600;color:var(--s1);border:1px solid var(--s1);border-radius:999px;padding:2px 10px;white-space:nowrap}
+details summary{cursor:pointer;color:var(--ink2);font-size:14px;margin:12px 0 8px}
+.foot{margin-top:12px;font-size:13px}
+
+/* architecture */
+.arch svg{min-width:640px}
+.node rect{fill:var(--card);stroke:var(--grid);stroke-width:1.5}
+.node.hl rect{stroke:var(--s1);stroke-width:2}
+svg text.bt{fill:var(--ink);font-size:13px;font-weight:600}
+.flow{stroke:var(--s1);stroke-width:1.6;fill:none;stroke-dasharray:5 5;opacity:.8;animation:flow 1.2s linear infinite}
+.arch marker path{fill:var(--s1)}
+@keyframes flow{to{stroke-dashoffset:-10}}
+
+/* motion: only when JavaScript runs, and never for readers who ask for less motion */
+.js .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.js .reveal.in{opacity:1;transform:none}
+.js .draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.8s ease}
+.js .in .draw{stroke-dashoffset:0}
+.js .area{opacity:0;transition:opacity 1.2s ease .6s}.js .in .area{opacity:1}
+@media (prefers-reduced-motion:reduce){.js .reveal,.js .draw,.js .area{opacity:1;transform:none;stroke-dashoffset:0;transition:none}.flow{animation:none}.tile,.btn{transition:none}}
+</style>
+<script>document.documentElement.classList.add("js")</script>
+</head><body><main>
+
+<header class="hero reveal">
+<p class="kicker">Performance report</p><h1>Load test: distributed payment gateway</h1>
 <p>Personal learning project modelled on a payment gateway.</p>
-<p>07 December 2026, 23:38 &middot; Apache JMeter 5.6.3 &middot; 200 concurrent users &middot; 266 seconds</p>
-<div class="tiles"><div class="card tile"><span>Payments accepted</span><strong>20,000</strong><span>of 20,000 sent</span></div><div class="card tile"><span>Error rate</span><strong>0.00%</strong><span>0 of 40,000 requests</span></div><div class="card tile"><span>Throughput</span><strong>150/s</strong><span>requests, about 75 payments/s</span></div><div class="card tile"><span>95th percentile</span><strong>2369 ms</strong><span>average 1288 ms</span></div></div>
+<div class="meta"><div class="chips"><span>07 December 2026, 23:38</span><span>Apache JMeter 5.6.3</span><span>200 concurrent users</span><span>266 seconds</span></div>
+<a class="btn" href="jmeter-dashboard/index.html">Open the full JMeter dashboard (raw evidence) &#8599;</a></div>
+<div class="tiles"><div class="card tile "><span class="label">Payments accepted</span><strong data-to="20000" data-dec="0" data-suffix="">20,000</strong><span class="note">of 20,000 sent</span></div><div class="card tile good"><span class="label">Error rate</span><strong data-to="0.0" data-dec="2" data-suffix="%">0.00%</strong><span class="note">0 of 40,000 requests</span><span class="pill">&#10003; No failures</span></div><div class="card tile "><span class="label">Throughput</span><strong data-to="150.23361326863272" data-dec="0" data-suffix="/s">150/s</strong><span class="note">requests, about 75 payments/s</span></div><div class="card tile "><span class="label">95th percentile</span><strong data-to="2369" data-dec="0" data-suffix=" ms">2,369 ms</strong><span class="note">average 1,288 ms</span></div></div>
+</header>
 
-<h2>Throughput over time (requests per second)</h2>
-<div class="card" id="c1"></div>
-<h2>Response time over time (ms)</h2>
-<div class="card"><div class="legend"><span><i style="background:var(--s1)"></i>Average</span><span><i style="background:var(--s2)"></i>95th percentile</span></div><div id="c2"></div></div>
-<details><summary>Show chart data as a table</summary><div class="card scroll"><table><tr><th>Second</th><th>Requests/s</th><th>Average ms</th><th>95th ms</th></tr><tr><td>5</td><td>69.8</td><td>556</td><td>1136</td></tr><tr><td>10</td><td>69.2</td><td>1805</td><td>2452</td></tr><tr><td>15</td><td>106.8</td><td>1934</td><td>2297</td></tr><tr><td>20</td><td>97.8</td><td>1958</td><td>2308</td></tr><tr><td>25</td><td>214.2</td><td>1055</td><td>1794</td></tr><tr><td>30</td><td>214.4</td><td>923</td><td>1041</td></tr><tr><td>35</td><td>254.4</td><td>802</td><td>894</td></tr><tr><td>40</td><td>168.6</td><td>1060</td><td>1812</td></tr><tr><td>45</td><td>100.6</td><td>1914</td><td>2337</td></tr><tr><td>50</td><td>97.4</td><td>2043</td><td>2365</td></tr><tr><td>55</td><td>105.0</td><td>2002</td><td>2289</td></tr><tr><td>60</td><td>185.2</td><td>1178</td><td>2033</td></tr><tr><td>65</td><td>264.0</td><td>755</td><td>810</td></tr><tr><td>70</td><td>266.0</td><td>752</td><td>814</td></tr><tr><td>75</td><td>186.2</td><td>963</td><td>1669</td></tr><tr><td>80</td><td>94.8</td><td>1980</td><td>2366</td></tr><tr><td>85</td><td>95.6</td><td>2061</td><td>2424</td></tr><tr><td>90</td><td>96.0</td><td>2234</td><td>2529</td></tr><tr><td>95</td><td>170.8</td><td>1301</td><td>2166</td></tr><tr><td>100</td><td>238.8</td><td>835</td><td>932</td></tr><tr><td>105</td><td>249.2</td><td>801</td><td>864</td></tr><tr><td>110</td><td>207.6</td><td>883</td><td>1017</td></tr><tr><td>115</td><td>104.2</td><td>1942</td><td>2400</td></tr><tr><td>120</td><td>95.2</td><td>2015</td><td>2488</td></tr><tr><td>125</td><td>96.6</td><td>1980</td><td>2407</td></tr><tr><td>130</td><td>113.6</td><td>2001</td><td>2393</td></tr><tr><td>135</td><td>246.0</td><td>829</td><td>890</td></tr><tr><td>140</td><td>244.4</td><td>820</td><td>920</td></tr><tr><td>145</td><td>239.0</td><td>842</td><td>1166</td></tr><tr><td>150</td><td>118.0</td><td>1344</td><td>2441</td></tr><tr><td>155</td><td>104.4</td><td>2096</td><td>2514</td></tr><tr><td>160</td><td>103.0</td><td>1981</td><td>2516</td></tr><tr><td>165</td><td>95.2</td><td>1969</td><td>2479</td></tr><tr><td>170</td><td>171.2</td><td>1255</td><td>2413</td></tr><tr><td>175</td><td>168.6</td><td>1264</td><td>1530</td></tr><tr><td>180</td><td>146.2</td><td>1127</td><td>2249</td></tr><tr><td>185</td><td>93.4</td><td>2148</td><td>2621</td></tr><tr><td>190</td><td>109.0</td><td>2044</td><td>2522</td></tr><tr><td>195</td><td>96.2</td><td>1945</td><td>2500</td></tr><tr><td>200</td><td>187.6</td><td>1203</td><td>2439</td></tr><tr><td>205</td><td>271.8</td><td>745</td><td>825</td></tr><tr><td>210</td><td>227.4</td><td>827</td><td>1019</td></tr><tr><td>215</td><td>190.4</td><td>971</td><td>1325</td></tr><tr><td>220</td><td>95.0</td><td>2000</td><td>2447</td></tr><tr><td>225</td><td>95.0</td><td>2134</td><td>2585</td></tr><tr><td>230</td><td>102.2</td><td>2071</td><td>2528</td></tr><tr><td>235</td><td>99.2</td><td>2180</td><td>2918</td></tr><tr><td>240</td><td>212.2</td><td>951</td><td>1161</td></tr><tr><td>245</td><td>188.6</td><td>952</td><td>1161</td></tr><tr><td>250</td><td>90.4</td><td>2029</td><td>2471</td></tr><tr><td>255</td><td>99.2</td><td>1991</td><td>2340</td></tr><tr><td>260</td><td>99.4</td><td>1744</td><td>2292</td></tr><tr><td>265</td><td>106.4</td><td>1468</td><td>2053</td></tr></table></div></details>
+<section class="reveal"><h2>Throughput over time (requests per second)</h2>
+<div class="card chart" id="c1"></div></section>
 
-<h2>By endpoint (times in ms)</h2>
-<div class="card scroll"><table><tr><th>Endpoint</th><th>Requests</th><th>Failed</th><th>Average</th><th>Median</th><th>95th</th><th>99th</th><th>Max</th></tr><tr><td>POST /v1/orders</td><td>20,000</td><td>0</td><td>1301</td><td>937</td><td>2403</td><td>2569</td><td>3070</td></tr><tr><td>POST /v1/payments</td><td>20,000</td><td>0</td><td>1275</td><td>930</td><td>2331</td><td>2505</td><td>2989</td></tr></table></div>
+<section class="reveal"><h2>Response time over time (ms)</h2>
+<div class="card"><div class="legend"><span><i style="background:var(--s1)"></i>Average</span><span><i style="background:var(--s2)"></i>95th percentile</span></div><div class="chart" id="c2"></div></div>
+<details><summary>Show chart data as a table</summary><div class="card scroll"><table><thead><tr><th>Second</th><th>Requests/s</th><th>Average ms</th><th>95th ms</th></tr></thead><tbody><tr><td>5</td><td>69.8</td><td>556</td><td>1136</td></tr><tr><td>10</td><td>69.2</td><td>1805</td><td>2452</td></tr><tr><td>15</td><td>106.8</td><td>1934</td><td>2297</td></tr><tr><td>20</td><td>97.8</td><td>1958</td><td>2308</td></tr><tr><td>25</td><td>214.2</td><td>1055</td><td>1794</td></tr><tr><td>30</td><td>214.4</td><td>923</td><td>1041</td></tr><tr><td>35</td><td>254.4</td><td>802</td><td>894</td></tr><tr><td>40</td><td>168.6</td><td>1060</td><td>1812</td></tr><tr><td>45</td><td>100.6</td><td>1914</td><td>2337</td></tr><tr><td>50</td><td>97.4</td><td>2043</td><td>2365</td></tr><tr><td>55</td><td>105.0</td><td>2002</td><td>2289</td></tr><tr><td>60</td><td>185.2</td><td>1178</td><td>2033</td></tr><tr><td>65</td><td>264.0</td><td>755</td><td>810</td></tr><tr><td>70</td><td>266.0</td><td>752</td><td>814</td></tr><tr><td>75</td><td>186.2</td><td>963</td><td>1669</td></tr><tr><td>80</td><td>94.8</td><td>1980</td><td>2366</td></tr><tr><td>85</td><td>95.6</td><td>2061</td><td>2424</td></tr><tr><td>90</td><td>96.0</td><td>2234</td><td>2529</td></tr><tr><td>95</td><td>170.8</td><td>1301</td><td>2166</td></tr><tr><td>100</td><td>238.8</td><td>835</td><td>932</td></tr><tr><td>105</td><td>249.2</td><td>801</td><td>864</td></tr><tr><td>110</td><td>207.6</td><td>883</td><td>1017</td></tr><tr><td>115</td><td>104.2</td><td>1942</td><td>2400</td></tr><tr><td>120</td><td>95.2</td><td>2015</td><td>2488</td></tr><tr><td>125</td><td>96.6</td><td>1980</td><td>2407</td></tr><tr><td>130</td><td>113.6</td><td>2001</td><td>2393</td></tr><tr><td>135</td><td>246.0</td><td>829</td><td>890</td></tr><tr><td>140</td><td>244.4</td><td>820</td><td>920</td></tr><tr><td>145</td><td>239.0</td><td>842</td><td>1166</td></tr><tr><td>150</td><td>118.0</td><td>1344</td><td>2441</td></tr><tr><td>155</td><td>104.4</td><td>2096</td><td>2514</td></tr><tr><td>160</td><td>103.0</td><td>1981</td><td>2516</td></tr><tr><td>165</td><td>95.2</td><td>1969</td><td>2479</td></tr><tr><td>170</td><td>171.2</td><td>1255</td><td>2413</td></tr><tr><td>175</td><td>168.6</td><td>1264</td><td>1530</td></tr><tr><td>180</td><td>146.2</td><td>1127</td><td>2249</td></tr><tr><td>185</td><td>93.4</td><td>2148</td><td>2621</td></tr><tr><td>190</td><td>109.0</td><td>2044</td><td>2522</td></tr><tr><td>195</td><td>96.2</td><td>1945</td><td>2500</td></tr><tr><td>200</td><td>187.6</td><td>1203</td><td>2439</td></tr><tr><td>205</td><td>271.8</td><td>745</td><td>825</td></tr><tr><td>210</td><td>227.4</td><td>827</td><td>1019</td></tr><tr><td>215</td><td>190.4</td><td>971</td><td>1325</td></tr><tr><td>220</td><td>95.0</td><td>2000</td><td>2447</td></tr><tr><td>225</td><td>95.0</td><td>2134</td><td>2585</td></tr><tr><td>230</td><td>102.2</td><td>2071</td><td>2528</td></tr><tr><td>235</td><td>99.2</td><td>2180</td><td>2918</td></tr><tr><td>240</td><td>212.2</td><td>951</td><td>1161</td></tr><tr><td>245</td><td>188.6</td><td>952</td><td>1161</td></tr><tr><td>250</td><td>90.4</td><td>2029</td><td>2471</td></tr><tr><td>255</td><td>99.2</td><td>1991</td><td>2340</td></tr><tr><td>260</td><td>99.4</td><td>1744</td><td>2292</td></tr><tr><td>265</td><td>106.4</td><td>1468</td><td>2053</td></tr></tbody></table></div></details>
+</section>
 
-<h2>Goal of the test</h2>
-<div class="card"><p>To see how the payment flow behaves when many requests arrive at once: whether every request still succeeds under 200 concurrent users, how many requests per second the system handles, and how long responses take.</p></div>
+<section class="reveal"><h2>By endpoint (times in ms)</h2>
+<div class="card scroll"><table><thead><tr><th>Endpoint</th><th>Requests</th><th>Failed</th><th>Average</th><th>Median</th><th>95th</th><th>99th</th><th>Max</th></tr></thead><tbody><tr><td><code>POST /v1/orders</code></td><td>20,000</td><td>0</td><td>1301</td><td>937</td><td>2403</td><td>2569</td><td>3070</td></tr><tr><td><code>POST /v1/payments</code></td><td>20,000</td><td>0</td><td>1275</td><td>930</td><td>2331</td><td>2505</td><td>2989</td></tr></tbody></table></div></section>
 
-<h2>What was tested</h2>
-<div class="card"><ul>
+<section class="two reveal">
+<div class="card"><h2>Goal of the test</h2><p>To see how the payment flow behaves when many requests arrive at once: whether every request still succeeds under 200 concurrent users, how many requests per second the system handles, and how long responses take.</p></div>
+<div class="card"><h2>What was tested</h2><ul>
 <li>Each transaction: create an order, then start a UPI payment for it, through the API gateway.</li>
 <li>The gateway checks the API key and a per-key rate limit; load was spread over many keys of one merchant.</li>
 <li>Spring Boot microservices with PostgreSQL, Redis and Kafka on a single-node Kubernetes (kind) cluster, on one laptop that also ran JMeter.</li>
 <li>"Accepted" means the payment API returned 201. Bank approval is simulated and happens afterwards.</li>
 </ul></div>
+</section>
 
-<h2>Architecture</h2>
-<div class="card scroll"><svg viewBox="0 0 880 330" role="img" aria-label="Architecture: client to API gateway, which uses Redis and routes to merchant, payment and vault services; payment publishes events to Kafka, consumed by the operations service"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--ink2)"/></marker></defs><rect x="10" y="128" width="130" height="54" rx="8" fill="var(--card)" stroke="var(--ink2)"/><text x="75.0" y="150" text-anchor="middle" class="bt">Client</text><text x="75.0" y="168" text-anchor="middle">Postman / JMeter</text><rect x="185" y="128" width="160" height="54" rx="8" fill="var(--card)" stroke="var(--ink2)"/><text x="265.0" y="150" text-anchor="middle" class="bt">API Gateway</text><text x="265.0" y="168" text-anchor="middle">auth, rate limit</text><rect x="205" y="248" width="120" height="54" rx="8" fill="var(--card)" stroke="var(--ink2)"/><text x="265.0" y="270" text-anchor="middle" class="bt">Redis</text><text x="265.0" y="288" text-anchor="middle">key cache, limits</text><rect x="400" y="28" width="165" height="54" rx="8" fill="var(--card)" stroke="var(--ink2)"/><text x="482.5" y="50" text-anchor="middle" class="bt">Merchant service</text><text x="482.5" y="68" text-anchor="middle">signup, API keys</text><rect x="400" y="128" width="165" height="54" rx="8" fill="var(--card)" stroke="var(--ink2)"/><text x="482.5" y="150" text-anchor="middle" class="bt">Payment service</text><text x="482.5" y="168" text-anchor="middle">orders, payments</text><rect x="400" y="228" width="165" height="54" rx="8" fill="var(--card)" stroke="var(--ink2)"/><text x="482.5" y="250" text-anchor="middle" class="bt">Vault service</text><text x="482.5" y="268" text-anchor="middle">card tokens</text><rect x="610" y="128" width="100" height="54" rx="8" fill="var(--card)" stroke="var(--ink2)"/><text x="660.0" y="150" text-anchor="middle" class="bt">Kafka</text><text x="660.0" y="168" text-anchor="middle">events</text><rect x="745" y="128" width="125" height="54" rx="8" fill="var(--card)" stroke="var(--ink2)"/><text x="807.5" y="150" text-anchor="middle" class="bt">Operations</text><text x="807.5" y="168" text-anchor="middle">webhooks, settlement</text><line x1="140" y1="155" x2="183" y2="155" stroke="var(--ink2)" stroke-width="1.5" marker-end="url(#ah)"/><line x1="265" y1="182" x2="265" y2="246" stroke="var(--ink2)" stroke-width="1.5" marker-end="url(#ah)"/><line x1="345" y1="145" x2="398" y2="60" stroke="var(--ink2)" stroke-width="1.5" marker-end="url(#ah)"/><line x1="345" y1="155" x2="398" y2="155" stroke="var(--ink2)" stroke-width="1.5" marker-end="url(#ah)"/><line x1="345" y1="165" x2="398" y2="250" stroke="var(--ink2)" stroke-width="1.5" marker-end="url(#ah)"/><line x1="482" y1="182" x2="482" y2="226" stroke="var(--ink2)" stroke-width="1.5" marker-end="url(#ah)"/><line x1="565" y1="155" x2="608" y2="155" stroke="var(--ink2)" stroke-width="1.5" marker-end="url(#ah)"/><line x1="710" y1="155" x2="743" y2="155" stroke="var(--ink2)" stroke-width="1.5" marker-end="url(#ah)"/><text x="440" y="322" text-anchor="middle">Each service has its own PostgreSQL database. Config from a Config service; metrics and traces in Prometheus, Grafana and Zipkin.</text></svg></div>
+<section class="reveal"><h2>Architecture</h2>
+<div class="card scroll arch"><svg viewBox="0 0 880 340" role="img" aria-label="Architecture: client to API gateway, which uses Redis and routes to merchant, payment and vault services; payment publishes events to Kafka, consumed by the operations service"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z"/></marker></defs><path class="flow" d="M140,155 L183,155" marker-end="url(#ah)"/><path class="flow" d="M265,183 L265,246" marker-end="url(#ah)"/><path class="flow" d="M345,145 L398,60" marker-end="url(#ah)"/><path class="flow" d="M345,155 L398,155" marker-end="url(#ah)"/><path class="flow" d="M345,165 L398,250" marker-end="url(#ah)"/><path class="flow" d="M482,183 L482,226" marker-end="url(#ah)"/><path class="flow" d="M565,155 L608,155" marker-end="url(#ah)"/><path class="flow" d="M710,155 L743,155" marker-end="url(#ah)"/><g class="node"><rect x="10" y="127" width="130" height="56" rx="12"/><text x="75.0" y="151" text-anchor="middle" class="bt">Client</text><text x="75.0" y="169" text-anchor="middle">Postman / JMeter</text></g><g class="node hl"><rect x="185" y="127" width="160" height="56" rx="12"/><text x="265.0" y="151" text-anchor="middle" class="bt">API Gateway</text><text x="265.0" y="169" text-anchor="middle">auth, rate limit</text></g><g class="node"><rect x="205" y="248" width="120" height="56" rx="12"/><text x="265.0" y="272" text-anchor="middle" class="bt">Redis</text><text x="265.0" y="290" text-anchor="middle">key cache, limits</text></g><g class="node"><rect x="400" y="27" width="165" height="56" rx="12"/><text x="482.5" y="51" text-anchor="middle" class="bt">Merchant service</text><text x="482.5" y="69" text-anchor="middle">signup, API keys</text></g><g class="node"><rect x="400" y="127" width="165" height="56" rx="12"/><text x="482.5" y="151" text-anchor="middle" class="bt">Payment service</text><text x="482.5" y="169" text-anchor="middle">orders, payments</text></g><g class="node"><rect x="400" y="228" width="165" height="56" rx="12"/><text x="482.5" y="252" text-anchor="middle" class="bt">Vault service</text><text x="482.5" y="270" text-anchor="middle">card tokens</text></g><g class="node"><rect x="610" y="127" width="100" height="56" rx="12"/><text x="660.0" y="151" text-anchor="middle" class="bt">Kafka</text><text x="660.0" y="169" text-anchor="middle">events</text></g><g class="node"><rect x="745" y="127" width="125" height="56" rx="12"/><text x="807.5" y="151" text-anchor="middle" class="bt">Operations</text><text x="807.5" y="169" text-anchor="middle">webhooks, settlement</text></g><text x="440" y="332" text-anchor="middle">Each service has its own PostgreSQL database. Config from a Config service; metrics and traces in Prometheus, Grafana and Zipkin.</text></svg></div></section>
 
-<h2>Main API endpoints</h2>
-<div class="card scroll"><table class="ep"><tr><th>Service</th><th>Endpoint</th><th>Purpose</th><th></th></tr><tr><td>Merchant</td><td><code>POST /v1/auth/signup</code></td><td>Create a merchant account</td><td></td></tr><tr><td>Merchant</td><td><code>POST /v1/auth/login</code></td><td>Log in, get a JWT</td><td></td></tr><tr><td>Merchant</td><td><code>POST, GET /v1/merchants/api-keys</code></td><td>Create or list API keys</td><td></td></tr><tr><td>Merchant</td><td><code>POST /v1/merchants/api-keys/{keyId}/rotate</code></td><td>Rotate a key's secret</td><td></td></tr><tr><td>Merchant</td><td><code>/v1/merchants/webhooks</code></td><td>Manage webhook URLs</td><td></td></tr><tr><td>Payment</td><td><code>POST /v1/orders</code></td><td>Create an order</td><td>Load tested</td></tr><tr><td>Payment</td><td><code>POST /v1/payments</code></td><td>Start a payment (UPI, card, netbanking)</td><td>Load tested</td></tr><tr><td>Payment</td><td><code>POST /v1/payments/{paymentId}/capture</code></td><td>Capture an authorised payment</td><td></td></tr><tr><td>Vault</td><td><code>POST /v1/vault/tokenize</code></td><td>Turn card details into a token</td><td></td></tr></table><p>All calls go through the API gateway. Account endpoints use the login token (JWT); orders and payments use an API key.</p></div>
+<section class="reveal"><h2>Main API endpoints</h2>
+<div class="card scroll"><table class="ep"><thead><tr><th>Service</th><th>Endpoint</th><th>Purpose</th><th></th></tr></thead><tbody><tr><td>Merchant</td><td><code>POST /v1/auth/signup</code></td><td>Create a merchant account</td><td></td></tr><tr><td>Merchant</td><td><code>POST /v1/auth/login</code></td><td>Log in, get a JWT</td><td></td></tr><tr><td>Merchant</td><td><code>POST, GET /v1/merchants/api-keys</code></td><td>Create or list API keys</td><td></td></tr><tr><td>Merchant</td><td><code>POST /v1/merchants/api-keys/{keyId}/rotate</code></td><td>Rotate a key's secret</td><td></td></tr><tr><td>Merchant</td><td><code>/v1/merchants/webhooks</code></td><td>Manage webhook URLs</td><td></td></tr><tr><td>Payment</td><td><code>POST /v1/orders</code></td><td>Create an order</td><td><span class="badge">Load tested</span></td></tr><tr><td>Payment</td><td><code>POST /v1/payments</code></td><td>Start a payment (UPI, card, netbanking)</td><td><span class="badge">Load tested</span></td></tr><tr><td>Payment</td><td><code>POST /v1/payments/{paymentId}/capture</code></td><td>Capture an authorised payment</td><td></td></tr><tr><td>Vault</td><td><code>POST /v1/vault/tokenize</code></td><td>Turn card details into a token</td><td></td></tr></tbody></table>
+<p class="foot">All calls go through the API gateway. Account endpoints use the login token (JWT); orders and payments use an API key.</p></div></section>
 
 </main>
 <script>
 const data=[{"s": 5, "rps": 69.8, "avg": 556, "p95": 1136}, {"s": 10, "rps": 69.2, "avg": 1805, "p95": 2452}, {"s": 15, "rps": 106.8, "avg": 1934, "p95": 2297}, {"s": 20, "rps": 97.8, "avg": 1958, "p95": 2308}, {"s": 25, "rps": 214.2, "avg": 1055, "p95": 1794}, {"s": 30, "rps": 214.4, "avg": 923, "p95": 1041}, {"s": 35, "rps": 254.4, "avg": 802, "p95": 894}, {"s": 40, "rps": 168.6, "avg": 1060, "p95": 1812}, {"s": 45, "rps": 100.6, "avg": 1914, "p95": 2337}, {"s": 50, "rps": 97.4, "avg": 2043, "p95": 2365}, {"s": 55, "rps": 105.0, "avg": 2002, "p95": 2289}, {"s": 60, "rps": 185.2, "avg": 1178, "p95": 2033}, {"s": 65, "rps": 264.0, "avg": 755, "p95": 810}, {"s": 70, "rps": 266.0, "avg": 752, "p95": 814}, {"s": 75, "rps": 186.2, "avg": 963, "p95": 1669}, {"s": 80, "rps": 94.8, "avg": 1980, "p95": 2366}, {"s": 85, "rps": 95.6, "avg": 2061, "p95": 2424}, {"s": 90, "rps": 96.0, "avg": 2234, "p95": 2529}, {"s": 95, "rps": 170.8, "avg": 1301, "p95": 2166}, {"s": 100, "rps": 238.8, "avg": 835, "p95": 932}, {"s": 105, "rps": 249.2, "avg": 801, "p95": 864}, {"s": 110, "rps": 207.6, "avg": 883, "p95": 1017}, {"s": 115, "rps": 104.2, "avg": 1942, "p95": 2400}, {"s": 120, "rps": 95.2, "avg": 2015, "p95": 2488}, {"s": 125, "rps": 96.6, "avg": 1980, "p95": 2407}, {"s": 130, "rps": 113.6, "avg": 2001, "p95": 2393}, {"s": 135, "rps": 246.0, "avg": 829, "p95": 890}, {"s": 140, "rps": 244.4, "avg": 820, "p95": 920}, {"s": 145, "rps": 239.0, "avg": 842, "p95": 1166}, {"s": 150, "rps": 118.0, "avg": 1344, "p95": 2441}, {"s": 155, "rps": 104.4, "avg": 2096, "p95": 2514}, {"s": 160, "rps": 103.0, "avg": 1981, "p95": 2516}, {"s": 165, "rps": 95.2, "avg": 1969, "p95": 2479}, {"s": 170, "rps": 171.2, "avg": 1255, "p95": 2413}, {"s": 175, "rps": 168.6, "avg": 1264, "p95": 1530}, {"s": 180, "rps": 146.2, "avg": 1127, "p95": 2249}, {"s": 185, "rps": 93.4, "avg": 2148, "p95": 2621}, {"s": 190, "rps": 109.0, "avg": 2044, "p95": 2522}, {"s": 195, "rps": 96.2, "avg": 1945, "p95": 2500}, {"s": 200, "rps": 187.6, "avg": 1203, "p95": 2439}, {"s": 205, "rps": 271.8, "avg": 745, "p95": 825}, {"s": 210, "rps": 227.4, "avg": 827, "p95": 1019}, {"s": 215, "rps": 190.4, "avg": 971, "p95": 1325}, {"s": 220, "rps": 95.0, "avg": 2000, "p95": 2447}, {"s": 225, "rps": 95.0, "avg": 2134, "p95": 2585}, {"s": 230, "rps": 102.2, "avg": 2071, "p95": 2528}, {"s": 235, "rps": 99.2, "avg": 2180, "p95": 2918}, {"s": 240, "rps": 212.2, "avg": 951, "p95": 1161}, {"s": 245, "rps": 188.6, "avg": 952, "p95": 1161}, {"s": 250, "rps": 90.4, "avg": 2029, "p95": 2471}, {"s": 255, "rps": 99.2, "avg": 1991, "p95": 2340}, {"s": 260, "rps": 99.4, "avg": 1744, "p95": 2292}, {"s": 265, "rps": 106.4, "avg": 1468, "p95": 2053}];
-function chart(id,keys){
-  const W=880,H=220,L=44,B=24,T=10,R=10;
-  const max=Math.max(...data.flatMap(d=>keys.map(k=>d[k.key])))*1.1;
-  const x=i=>L+i*(W-L-R)/Math.max(1,data.length-1), y=v=>T+(H-T-B)*(1-v/max);
-  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${keys.map(k=>k.name).join(', ')} over time">`;
-  for(let g=0;g<=4;g++){const v=max*g/4;s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${Math.round(v)}</text>`;}
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function niceMax(v){const raw=v*1.1,m=Math.pow(10,Math.floor(Math.log10(raw/4)));for(const f of[1,2,2.5,5,10])if(f*m*4>=raw)return f*m*4;return raw;}
+function chart(id,keys,unit){
+  const el=document.getElementById(id),W=880,H=240,L=48,B=26,T=12,R=12;
+  const max=niceMax(Math.max(...data.flatMap(d=>keys.map(k=>d[k.key]))));
+  const x=i=>L+i*(W-L-R)/Math.max(1,data.length-1),y=v=>T+(H-T-B)*(1-v/max);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${keys.map(k=>k.name).join(", ")} over time"><defs>`;
+  keys.forEach(k=>{s+=`<linearGradient id="g-${id}-${k.key}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(${k.color})" stop-opacity=".28"/><stop offset="1" stop-color="var(${k.color})" stop-opacity="0"/></linearGradient>`;});
+  s+="</defs>";
+  for(let g=0;g<=4;g++){const v=max*g/4;s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${Math.round(v)}</text>`;}
   data.forEach((d,i)=>{if(i%Math.ceil(data.length/10)===0)s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${d.s}s</text>`;});
-  keys.forEach(k=>{s+=`<polyline fill="none" stroke="var(${k.color})" stroke-width="2" points="${data.map((d,i)=>x(i)+','+y(d[k.key])).join(' ')}"/>`;});
-  data.forEach((d,i)=>keys.forEach(k=>{s+=`<circle cx="${x(i)}" cy="${y(d[k.key])}" r="4" fill="var(${k.color})"><title>${d.s}s: ${k.name} ${d[k.key]}</title></circle>`;}));
-  document.getElementById(id).innerHTML=s+'</svg>';
+  keys.forEach(k=>{
+    const pts=data.map((d,i)=>`${x(i)},${y(d[k.key])}`);
+    if(keys.length===1)s+=`<path class="area" fill="url(#g-${id}-${k.key})" d="M${x(0)},${y(0)} L${pts.join(" L")} L${x(data.length-1)},${y(0)} Z"/>`;
+    s+=`<path class="line draw" pathLength="1" stroke="var(${k.color})" d="M${pts.join(" L")}"/>`;
+  });
+  s+=`<line class="cross" y1="${T}" y2="${H-B}"/>`;
+  keys.forEach(k=>{s+=`<circle class="dot" r="5" fill="var(${k.color})" data-k="${k.key}"/>`;});
+  s+=`<rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/></svg><div class="tip"></div>`;
+  el.innerHTML=s;
+  const svg=el.querySelector("svg"),cross=el.querySelector(".cross"),tip=el.querySelector(".tip"),dots=el.querySelectorAll(".dot");
+  function show(e){
+    const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width;
+    const i=Math.max(0,Math.min(data.length-1,Math.round((px-L)/((W-L-R)/Math.max(1,data.length-1))))),d=data[i];
+    cross.setAttribute("x1",x(i));cross.setAttribute("x2",x(i));
+    dots.forEach(c=>{c.setAttribute("cx",x(i));c.setAttribute("cy",y(d[c.dataset.k]));});
+    const top=Math.min(...keys.map(k=>y(d[k.key])));
+    tip.innerHTML=`<b>${d.s} s</b>`+keys.map(k=>`<div><i style="background:var(${k.color})"></i>${k.name}: ${d[k.key]}${unit}</div>`).join("");
+    let left=x(i)*r.width/W+svg.offsetLeft;const half=tip.offsetWidth/2;
+    left=Math.max(half+4,Math.min(el.clientWidth-half-4,left));
+    tip.style.left=left+"px";tip.style.top=(top*r.height/H+svg.offsetTop-6)+"px";
+    el.classList.add("hover");
+  }
+  svg.addEventListener("pointermove",show);svg.addEventListener("pointerleave",()=>el.classList.remove("hover"));
 }
-chart('c1',[{key:'rps',name:'Requests/s',color:'--s1'}]);
-chart('c2',[{key:'avg',name:'Average ms',color:'--s1'},{key:'p95',name:'95th percentile ms',color:'--s2'}]);
+chart("c1",[{key:"rps",name:"Requests/s",color:"--s1"}],"");
+chart("c2",[{key:"avg",name:"Average",color:"--s1"},{key:"p95",name:"95th percentile",color:"--s2"}]," ms");
+
+function countUp(el){
+  const to=+el.dataset.to,dec=+el.dataset.dec,suf=el.dataset.suffix,t0=performance.now(),dur=1300;
+  const f=n=>n.toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec})+suf;
+  (function step(t){const p=Math.min(1,Math.max(0,(t-t0)/dur)),e=1-Math.pow(1-p,3);el.textContent=f(to*e);if(p<1)requestAnimationFrame(step);})(t0);
+}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add("in");
+  if(!calm)e.target.querySelectorAll("[data-to]").forEach(countUp);io.unobserve(e.target);}),{threshold:.12});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+setTimeout(()=>document.querySelectorAll(".reveal:not(.in)").forEach(el=>{el.classList.add("in");io.unobserve(el);}),2000);
 </script></body></html>

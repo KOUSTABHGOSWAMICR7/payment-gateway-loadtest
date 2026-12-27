@@ -4,7 +4,7 @@
 
 [![Load test report](load-test/preview.jpg)](https://koustabhgoswamicr7.github.io/payment-gateway-loadtest/load-test/)
 
-**[Open the report](https://koustabhgoswamicr7.github.io/payment-gateway-loadtest/load-test/)** · [Raw JMeter dashboard](https://koustabhgoswamicr7.github.io/payment-gateway-loadtest/load-test/jmeter-dashboard/index.html) · [Source code of the gateway](https://github.com/KOUSTABHGOSWAMICR7/payment-gateway-distributed-microservices)
+**[Watch the 2-minute demo](https://koustabhgoswamicr7.github.io/payment-gateway-loadtest/demo/)** · **[Open the report](https://koustabhgoswamicr7.github.io/payment-gateway-loadtest/load-test/)** · [Raw JMeter dashboard](https://koustabhgoswamicr7.github.io/payment-gateway-loadtest/load-test/jmeter-dashboard/index.html) · [Source code of the gateway](https://github.com/KOUSTABHGOSWAMICR7/payment-gateway-distributed-microservices)
 
 | Result | Value |
 |---|---|

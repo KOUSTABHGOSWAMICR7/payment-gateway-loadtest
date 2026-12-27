@@ -1,7 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Load test: distributed payment gateway</title>
+<title>20,000 payments, 0 failures: distributed payment gateway load test</title>
+<meta name="description" content="20,000 payments from 200 concurrent users with 0% errors, on a distributed payment gateway built with Java, Spring Boot, Kafka, Redis and Kubernetes.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="20,000 payments, 200 users at once, 0 failures">
+<meta property="og:description" content="20,000 payments from 200 concurrent users with 0% errors, on a distributed payment gateway built with Java, Spring Boot, Kafka, Redis and Kubernetes.">
+<meta property="og:url" content="https://koustabhgoswamicr7.github.io/payment-gateway-loadtest/load-test/">
+<meta property="og:image" content="https://koustabhgoswamicr7.github.io/payment-gateway-loadtest/load-test/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{color-scheme:dark;--page:#0a0b0d;--card:#14161a;--ink:#eef0f3;--ink2:#9aa1ad;--grid:#262a31;--s1:#338ced;--s2:#e76624;--good:#3fb950;--glow:rgba(51,140,237,.20);--shadow:0 1px 2px rgba(0,0,0,.4)}
 *{box-sizing:border-box}
@@ -15,11 +22,16 @@ code{font:13px/1.4 ui-monospace,"Cascadia Code",Consolas,monospace}
 .hero:before{content:"";position:absolute;left:-30vw;right:-30vw;top:-40px;height:380px;z-index:-1;pointer-events:none;background:radial-gradient(620px 260px at 35% 30%,var(--glow),transparent 70%),radial-gradient(520px 220px at 75% 5%,rgba(244,114,48,.09),transparent 70%)}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
 .kicker{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--s1);margin:0 0 8px}
-h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.15;letter-spacing:-.02em}
+h1{margin:0;font-size:clamp(32px,5.4vw,54px);line-height:1.15;letter-spacing:-.02em}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px}.chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips span{font-size:13px;color:var(--ink2);background:var(--card);border:1px solid var(--grid);border-radius:999px;padding:4px 12px}
-.btn{display:inline-flex;align-items:center;gap:8px;background:var(--s1);color:#fff;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;box-shadow:0 6px 18px var(--glow);transition:transform .2s,box-shadow .2s}
+.btn{display:inline-flex;align-items:center;gap:8px;background:#1f6fc4;color:#fff;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;box-shadow:0 6px 18px var(--glow);transition:transform .2s,box-shadow .2s}
 .btn:hover{transform:translateY(-2px);box-shadow:0 10px 26px var(--glow)}
+
+.lead{font-size:18px;max-width:60ch;margin:14px 0 0}.zero{color:var(--good);white-space:nowrap}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 18px}.btn.ghost{background:none;color:var(--ink);border:1px solid var(--ink2);box-shadow:none}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--s1);outline-offset:3px}
+h3{font-size:15px;margin:0 0 4px}.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 
 /* cards and tiles */
 .card{background:var(--card);border:1px solid var(--grid);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
@@ -37,7 +49,7 @@ h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.15;letter-spacing:-.02e
 section{margin-top:44px}
 h2{font-size:18px;margin:0 0 12px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
 h2:before{content:"";flex:none;width:4px;height:18px;border-radius:2px;background:var(--s1)}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px}
 ul{margin:0;padding-left:20px;color:var(--ink2)}li{margin:6px 0}
 
 /* charts */
@@ -67,6 +79,8 @@ tbody tr{transition:background .15s}tbody tr:hover{background:var(--glow)}
 details summary{cursor:pointer;color:var(--ink2);font-size:14px;margin:12px 0 8px}
 .foot{margin-top:12px;font-size:13px}
 
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--grid)}footer a{color:var(--ink)}
+
 /* architecture */
 .arch svg{min-width:640px}
 .node rect{fill:var(--card);stroke:var(--grid);stroke-width:1.5}
@@ -88,12 +102,23 @@ svg text.bt{fill:var(--ink);font-size:13px;font-weight:600}
 </head><body><main>
 
 <header class="hero reveal">
-<p class="kicker">Performance report</p><h1>Load test: distributed payment gateway</h1>
-<p>Personal learning project modelled on a payment gateway.</p>
-<div class="meta"><div class="chips"><span>07 December 2026, 23:38</span><span>Apache JMeter 5.6.3</span><span>200 concurrent users</span><span>266 seconds</span></div>
-<a class="btn" href="jmeter-dashboard/index.html">Open the full JMeter dashboard (raw evidence) &#8599;</a></div>
+<p class="kicker">Load test report</p><h1>20,000 payments.<br>200 users at once. <span class="zero">0 failures.</span></h1>
+<p class="lead">I built a payment gateway as separate Spring Boot services, then tested what happens when many customers pay at the same moment.</p>
+<div class="actions"><a class="btn" href="https://github.com/KOUSTABHGOSWAMICR7/payment-gateway-distributed-microservices">See the code on GitHub</a><a class="btn ghost" href="jmeter-dashboard/index.html">Open the raw JMeter results</a></div>
+<div class="chips stack"><span>Java 25</span><span>Spring Boot</span><span>Kafka</span><span>Redis</span><span>PostgreSQL</span><span>Kubernetes</span><span>JMeter</span></div>
 <div class="tiles"><div class="card tile "><span class="label">Payments accepted</span><strong data-to="20000" data-dec="0" data-suffix="">20,000</strong><span class="note">of 20,000 sent</span></div><div class="card tile good"><span class="label">Error rate</span><strong data-to="0.0" data-dec="2" data-suffix="%">0.00%</strong><span class="note">0 of 40,000 requests</span><span class="pill">&#10003; No failures</span></div><div class="card tile "><span class="label">Throughput</span><strong data-to="150.23361326863272" data-dec="0" data-suffix="/s">150/s</strong><span class="note">requests, about 75 payments/s</span></div><div class="card tile "><span class="label">95th percentile</span><strong data-to="2369" data-dec="0" data-suffix=" ms">2,369 ms</strong><span class="note">average 1,288 ms</span></div></div>
+<p class="foot">Run on 7 December 2026 with Apache JMeter 5.6.3, for 266 seconds, on one laptop. The bank is simulated.</p>
 </header>
+
+<section class="reveal"><h2>What's inside the gateway</h2>
+<div class="three">
+<div class="card"><h3>Never charges twice</h3><p>A repeated request with the same idempotency key gets the first payment back instead of starting another.</p></div>
+<div class="card"><h3>Protects itself</h3><p>Redis limits how many requests each API key can send in a minute. Past the limit, the gateway answers 429 and says when to retry.</p></div>
+<div class="card"><h3>Keeps cards apart</h3><p>Only the vault service handles card numbers. It encrypts them and gives the other services a token.</p></div>
+<div class="card"><h3>Recovers from failures</h3><p>Each payment is saved before the vault is called. If that call fails, a compensating step marks the payment as failed.</p></div>
+<div class="card"><h3>Publishes events safely</h3><p>Events are saved with the payment in one database transaction, then sent to Kafka by a separate job. Taking a payment never waits for Kafka.</p></div>
+<div class="card"><h3>Tells the shop</h3><p>Signed webhooks report every change in a payment's status, with retries if the shop's server doesn't answer.</p></div>
+</div></section>
 
 <section class="reveal"><h2>Throughput over time (requests per second)</h2>
 <div class="card chart" id="c1"></div></section>
@@ -106,15 +131,25 @@ svg text.bt{fill:var(--ink);font-size:13px;font-weight:600}
 <section class="reveal"><h2>By endpoint (times in ms)</h2>
 <div class="card scroll"><table><thead><tr><th>Endpoint</th><th>Requests</th><th>Failed</th><th>Average</th><th>Median</th><th>95th</th><th>99th</th><th>Max</th></tr></thead><tbody><tr><td><code>POST /v1/orders</code></td><td>20,000</td><td>0</td><td>1301</td><td>937</td><td>2403</td><td>2569</td><td>3070</td></tr><tr><td><code>POST /v1/payments</code></td><td>20,000</td><td>0</td><td>1275</td><td>930</td><td>2331</td><td>2505</td><td>2989</td></tr></tbody></table></div></section>
 
-<section class="two reveal">
-<div class="card"><h2>Goal of the test</h2><p>To see how the payment flow behaves when many requests arrive at once: whether every request still succeeds under 200 concurrent users, how many requests per second the system handles, and how long responses take.</p></div>
-<div class="card"><h2>What was tested</h2><ul>
-<li>Each transaction: create an order, then start a UPI payment for it, through the API gateway.</li>
-<li>The gateway checks the API key and a per-key rate limit; load was spread over many keys of one merchant.</li>
-<li>Spring Boot microservices with PostgreSQL, Redis and Kafka on a single-node Kubernetes (kind) cluster, on one laptop that also ran JMeter.</li>
-<li>"Accepted" means the payment API returned 201. Bank approval is simulated and happens afterwards.</li>
+<section class="reveal"><h2>How to read these numbers</h2>
+<div class="two">
+<div class="card"><h3>Why the average is 1.3 seconds</h3><p>All 200 users send their next request as soon as the last one is answered. At 150 requests a second, each user waits about 200 &divide; 150 = 1.3 seconds, which matches the measured average of 1,288 ms. That suggests the laptop had reached its limit, and extra requests waited instead of failing.</p></div>
+<div class="card"><h3>What was tested</h3><ul>
+<li>Each user creates an order, then starts a UPI payment for it, through the API gateway.</li>
+<li>Every request is checked for its API key and rate limit. The load was spread over many keys of one merchant.</li>
+<li>"Accepted" means the payment API answered 201. The simulated bank decides afterwards.</li>
 </ul></div>
-</section>
+<div class="card"><h3>Limits of this test</h3><ul>
+<li>One laptop ran every service, the databases, Kafka and JMeter, so they competed for the same processor.</li>
+<li>It measures this setup, not what a production cluster could do.</li>
+<li>Card payments, which also call the vault, were not part of this run.</li>
+</ul></div>
+<div class="card"><h3>What I'd test next</h3><ul>
+<li>Run JMeter on a separate machine, so it doesn't slow the services down.</li>
+<li>Use the Zipkin traces to find the slowest step, then fix it and compare.</li>
+<li>Add copies of the payment service and measure how throughput grows.</li>
+</ul></div>
+</div></section>
 
 <section class="reveal"><h2>Architecture</h2>
 <div class="card scroll arch"><svg viewBox="0 0 880 340" role="img" aria-label="Architecture: client to API gateway, which uses Redis and routes to merchant, payment and vault services; payment publishes events to Kafka, consumed by the operations service"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z"/></marker></defs><path class="flow" d="M140,155 L183,155" marker-end="url(#ah)"/><path class="flow" d="M265,183 L265,246" marker-end="url(#ah)"/><path class="flow" d="M345,145 L398,60" marker-end="url(#ah)"/><path class="flow" d="M345,155 L398,155" marker-end="url(#ah)"/><path class="flow" d="M345,165 L398,250" marker-end="url(#ah)"/><path class="flow" d="M482,183 L482,226" marker-end="url(#ah)"/><path class="flow" d="M565,155 L608,155" marker-end="url(#ah)"/><path class="flow" d="M710,155 L743,155" marker-end="url(#ah)"/><g class="node"><rect x="10" y="127" width="130" height="56" rx="12"/><text x="75.0" y="151" text-anchor="middle" class="bt">Client</text><text x="75.0" y="169" text-anchor="middle">Postman / JMeter</text></g><g class="node hl"><rect x="185" y="127" width="160" height="56" rx="12"/><text x="265.0" y="151" text-anchor="middle" class="bt">API Gateway</text><text x="265.0" y="169" text-anchor="middle">auth, rate limit</text></g><g class="node"><rect x="205" y="248" width="120" height="56" rx="12"/><text x="265.0" y="272" text-anchor="middle" class="bt">Redis</text><text x="265.0" y="290" text-anchor="middle">key cache, limits</text></g><g class="node"><rect x="400" y="27" width="165" height="56" rx="12"/><text x="482.5" y="51" text-anchor="middle" class="bt">Merchant service</text><text x="482.5" y="69" text-anchor="middle">signup, API keys</text></g><g class="node"><rect x="400" y="127" width="165" height="56" rx="12"/><text x="482.5" y="151" text-anchor="middle" class="bt">Payment service</text><text x="482.5" y="169" text-anchor="middle">orders, payments</text></g><g class="node"><rect x="400" y="228" width="165" height="56" rx="12"/><text x="482.5" y="252" text-anchor="middle" class="bt">Vault service</text><text x="482.5" y="270" text-anchor="middle">card tokens</text></g><g class="node"><rect x="610" y="127" width="100" height="56" rx="12"/><text x="660.0" y="151" text-anchor="middle" class="bt">Kafka</text><text x="660.0" y="169" text-anchor="middle">events</text></g><g class="node"><rect x="745" y="127" width="125" height="56" rx="12"/><text x="807.5" y="151" text-anchor="middle" class="bt">Operations</text><text x="807.5" y="169" text-anchor="middle">webhooks, settlement</text></g><text x="440" y="332" text-anchor="middle">Each service has its own PostgreSQL database. Config from a Config service; metrics and traces in Prometheus, Grafana and Zipkin.</text></svg></div></section>
@@ -123,6 +158,7 @@ svg text.bt{fill:var(--ink);font-size:13px;font-weight:600}
 <div class="card scroll"><table class="ep"><thead><tr><th>Service</th><th>Endpoint</th><th>Purpose</th><th></th></tr></thead><tbody><tr><td>Merchant</td><td><code>POST /v1/auth/signup</code></td><td>Create a merchant account</td><td></td></tr><tr><td>Merchant</td><td><code>POST /v1/auth/login</code></td><td>Log in, get a JWT</td><td></td></tr><tr><td>Merchant</td><td><code>POST, GET /v1/merchants/api-keys</code></td><td>Create or list API keys</td><td></td></tr><tr><td>Merchant</td><td><code>POST /v1/merchants/api-keys/{keyId}/rotate</code></td><td>Rotate a key's secret</td><td></td></tr><tr><td>Merchant</td><td><code>/v1/merchants/webhooks</code></td><td>Manage webhook URLs</td><td></td></tr><tr><td>Payment</td><td><code>POST /v1/orders</code></td><td>Create an order</td><td><span class="badge">Load tested</span></td></tr><tr><td>Payment</td><td><code>POST /v1/payments</code></td><td>Start a payment (UPI, card, netbanking)</td><td><span class="badge">Load tested</span></td></tr><tr><td>Payment</td><td><code>POST /v1/payments/{paymentId}/capture</code></td><td>Capture an authorised payment</td><td></td></tr><tr><td>Vault</td><td><code>POST /v1/vault/tokenize</code></td><td>Turn card details into a token</td><td></td></tr></tbody></table>
 <p class="foot">All calls go through the API gateway. Account endpoints use the login token (JWT); orders and payments use an API key.</p></div></section>
 
+<footer class="reveal"><p>A personal learning project, not a real payment service. <a href="https://github.com/KOUSTABHGOSWAMICR7/payment-gateway-distributed-microservices">Source code</a> &middot; <a href="https://github.com/KOUSTABHGOSWAMICR7/payment-gateway-distributed-microservices/blob/main/DEMO_GUIDE.md">Demo guide</a> &middot; <a href="https://github.com/KOUSTABHGOSWAMICR7">My GitHub</a></p></footer>
 </main>
 <script>
 const data=[{"s": 5, "rps": 69.8, "avg": 556, "p95": 1136}, {"s": 10, "rps": 69.2, "avg": 1805, "p95": 2452}, {"s": 15, "rps": 106.8, "avg": 1934, "p95": 2297}, {"s": 20, "rps": 97.8, "avg": 1958, "p95": 2308}, {"s": 25, "rps": 214.2, "avg": 1055, "p95": 1794}, {"s": 30, "rps": 214.4, "avg": 923, "p95": 1041}, {"s": 35, "rps": 254.4, "avg": 802, "p95": 894}, {"s": 40, "rps": 168.6, "avg": 1060, "p95": 1812}, {"s": 45, "rps": 100.6, "avg": 1914, "p95": 2337}, {"s": 50, "rps": 97.4, "avg": 2043, "p95": 2365}, {"s": 55, "rps": 105.0, "avg": 2002, "p95": 2289}, {"s": 60, "rps": 185.2, "avg": 1178, "p95": 2033}, {"s": 65, "rps": 264.0, "avg": 755, "p95": 810}, {"s": 70, "rps": 266.0, "avg": 752, "p95": 814}, {"s": 75, "rps": 186.2, "avg": 963, "p95": 1669}, {"s": 80, "rps": 94.8, "avg": 1980, "p95": 2366}, {"s": 85, "rps": 95.6, "avg": 2061, "p95": 2424}, {"s": 90, "rps": 96.0, "avg": 2234, "p95": 2529}, {"s": 95, "rps": 170.8, "avg": 1301, "p95": 2166}, {"s": 100, "rps": 238.8, "avg": 835, "p95": 932}, {"s": 105, "rps": 249.2, "avg": 801, "p95": 864}, {"s": 110, "rps": 207.6, "avg": 883, "p95": 1017}, {"s": 115, "rps": 104.2, "avg": 1942, "p95": 2400}, {"s": 120, "rps": 95.2, "avg": 2015, "p95": 2488}, {"s": 125, "rps": 96.6, "avg": 1980, "p95": 2407}, {"s": 130, "rps": 113.6, "avg": 2001, "p95": 2393}, {"s": 135, "rps": 246.0, "avg": 829, "p95": 890}, {"s": 140, "rps": 244.4, "avg": 820, "p95": 920}, {"s": 145, "rps": 239.0, "avg": 842, "p95": 1166}, {"s": 150, "rps": 118.0, "avg": 1344, "p95": 2441}, {"s": 155, "rps": 104.4, "avg": 2096, "p95": 2514}, {"s": 160, "rps": 103.0, "avg": 1981, "p95": 2516}, {"s": 165, "rps": 95.2, "avg": 1969, "p95": 2479}, {"s": 170, "rps": 171.2, "avg": 1255, "p95": 2413}, {"s": 175, "rps": 168.6, "avg": 1264, "p95": 1530}, {"s": 180, "rps": 146.2, "avg": 1127, "p95": 2249}, {"s": 185, "rps": 93.4, "avg": 2148, "p95": 2621}, {"s": 190, "rps": 109.0, "avg": 2044, "p95": 2522}, {"s": 195, "rps": 96.2, "avg": 1945, "p95": 2500}, {"s": 200, "rps": 187.6, "avg": 1203, "p95": 2439}, {"s": 205, "rps": 271.8, "avg": 745, "p95": 825}, {"s": 210, "rps": 227.4, "avg": 827, "p95": 1019}, {"s": 215, "rps": 190.4, "avg": 971, "p95": 1325}, {"s": 220, "rps": 95.0, "avg": 2000, "p95": 2447}, {"s": 225, "rps": 95.0, "avg": 2134, "p95": 2585}, {"s": 230, "rps": 102.2, "avg": 2071, "p95": 2528}, {"s": 235, "rps": 99.2, "avg": 2180, "p95": 2918}, {"s": 240, "rps": 212.2, "avg": 951, "p95": 1161}, {"s": 245, "rps": 188.6, "avg": 952, "p95": 1161}, {"s": 250, "rps": 90.4, "avg": 2029, "p95": 2471}, {"s": 255, "rps": 99.2, "avg": 1991, "p95": 2340}, {"s": 260, "rps": 99.4, "avg": 1744, "p95": 2292}, {"s": 265, "rps": 106.4, "avg": 1468, "p95": 2053}];

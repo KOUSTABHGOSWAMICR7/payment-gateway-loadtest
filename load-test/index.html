@@ -29,7 +29,7 @@ h1{margin:0;font-size:clamp(32px,5.4vw,54px);line-height:1.15;letter-spacing:-.0
 .btn:hover{transform:translateY(-2px);box-shadow:0 10px 26px var(--glow)}
 
 .lead{font-size:18px;max-width:60ch;margin:14px 0 0}.zero{color:var(--good);white-space:nowrap}
-.actions{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 18px}.btn.ghost{background:none;color:var(--ink);border:1px solid var(--ink2);box-shadow:none}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 18px}.btn.code{--glow:rgba(63,185,80,.24);background:#1f7a35}.btn.raw{--glow:rgba(231,102,36,.24);background:#b84a12}
 a:focus-visible,summary:focus-visible{outline:3px solid var(--s1);outline-offset:3px}
 h3{font-size:15px;margin:0 0 4px}.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 
@@ -104,7 +104,7 @@ svg text.bt{fill:var(--ink);font-size:13px;font-weight:600}
 <header class="hero reveal">
 <p class="kicker">Load test report</p><h1>20,000 payments.<br>200 users at once. <span class="zero">0 failures.</span></h1>
 <p class="lead">I built a payment gateway as separate Spring Boot services, then tested what happens when many customers pay at the same moment.</p>
-<div class="actions"><a class="btn" href="../demo/">Watch the 2-minute demo</a><a class="btn ghost" href="https://github.com/KOUSTABHGOSWAMICR7/payment-gateway-distributed-microservices">See the code on GitHub</a><a class="btn ghost" href="jmeter-dashboard/index.html">Open the raw JMeter results</a></div>
+<div class="actions"><a class="btn" href="../demo/">Watch the 2-minute demo</a><a class="btn code" href="https://github.com/KOUSTABHGOSWAMICR7/payment-gateway-distributed-microservices">See the code on GitHub</a><a class="btn raw" href="jmeter-dashboard/index.html">Open the raw JMeter results</a></div>
 <div class="chips stack"><span>Java 25</span><span>Spring Boot</span><span>Kafka</span><span>Redis</span><span>PostgreSQL</span><span>Kubernetes</span><span>JMeter</span></div>
 <div class="tiles"><div class="card tile "><span class="label">Payments accepted</span><strong data-to="20000" data-dec="0" data-suffix="">20,000</strong><span class="note">of 20,000 sent</span></div><div class="card tile good"><span class="label">Error rate</span><strong data-to="0.0" data-dec="2" data-suffix="%">0.00%</strong><span class="note">0 of 40,000 requests</span><span class="pill">&#10003; No failures</span></div><div class="card tile "><span class="label">Throughput</span><strong data-to="150.23361326863272" data-dec="0" data-suffix="/s">150/s</strong><span class="note">requests, about 75 payments/s</span></div><div class="card tile "><span class="label">95th percentile</span><strong data-to="2369" data-dec="0" data-suffix=" ms">2,369 ms</strong><span class="note">average 1,288 ms</span></div></div>
 <p class="foot">Run on 7 December 2026 with Apache JMeter 5.6.3, for 266 seconds, on one laptop. The bank is simulated.</p>

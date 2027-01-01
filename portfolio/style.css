@@ -80,3 +80,5 @@ footer h2{font-size:clamp(60px,10vw,160px);margin-bottom:clamp(28px,3vw,44px)}
   dl>div{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.band video{transition:none}}
+/* Keep the part of the screen where things happen when a tall panel trims the sides */
+.pay video.clip,.code video.clip{object-position:right top}

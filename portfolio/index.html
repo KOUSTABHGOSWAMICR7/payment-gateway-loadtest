@@ -5,88 +5,98 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Koustabh Goswami, full stack engineer</title>
 <meta name="description" content="Projects by Koustabh Goswami: a payment gateway, a social network for developers and a chatbot. Java, Spring Boot, Kafka and Kubernetes.">
+<meta name="theme-color" content="#121212">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Koustabh Goswami, full stack engineer">
 <meta property="og:description" content="A payment gateway, a social network for developers and a chatbot, with a short highlight video.">
 <meta property="og:url" content="https://koustabhgoswamicr7.github.io/payment-gateway-loadtest/portfolio/">
-<meta property="og:image" content="https://koustabhgoswamicr7.github.io/payment-gateway-loadtest/portfolio/img/share.jpg">
+<meta property="og:image" content="https://koustabhgoswamicr7.github.io/payment-gateway-loadtest/portfolio/img/share.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://koustabhgoswamicr7.github.io/payment-gateway-loadtest/portfolio/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Hanken+Grotesk:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
-<header class="cover">
-  <picture>
-    <source media="(max-width: 760px)" srcset="img/cover-phone.jpg" width="1080" height="1500">
-    <img src="img/cover.jpg" width="2400" height="900" alt="" fetchpriority="high">
-  </picture>
-  <div class="who">
+<header class="hero">
+  <div class="intro wrap">
     <h1>Koustabh Goswami</h1>
-    <p>Full stack engineer</p>
+    <div class="pitch">
+      <p><b>Full stack engineer.</b> I build systems that stay correct when things fail.</p>
+      <div class="links"><a class="button" id="watch" href="#reel">Watch highlights</a><a class="button plain" href="https://koustabhgoswamicr7.github.io/payment-gateway-loadtest/resume/">Resume</a></div>
+    </div>
   </div>
+  <nav class="bands" aria-label="Projects">
+    <a class="band pay" href="#payzen"><b>Payzen <span>Payment gateway</span></b><canvas width="800" height="340" aria-hidden="true"></canvas><video class="clip" src="payzen.mp4" poster="img/payzen.jpg?v=2" muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video></a>
+    <a class="band code" href="#codemedia"><b>CodeMedia <span>Social network</span></b><canvas width="800" height="340" aria-hidden="true"></canvas><video class="clip" src="codemedia.mp4" poster="img/codemedia.jpg?v=2" muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video></a>
+    <a class="band bot" href="#chatbot"><b>AI chatbot <span>Neural network</span></b><canvas width="800" height="340" aria-hidden="true"></canvas><video class="clip" src="chatbot.mp4" poster="img/chatbot.jpg?v=2" muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video></a>
+  </nav>
+  <button id="motion" type="button" hidden>Pause motion</button>
 </header>
 
 <main>
-  <section class="intro">
-    <p class="lead">I build systems that stay correct when things fail: a customer who clicks Pay twice, a service that stops halfway, a webhook that never arrives.</p>
-    <p class="links"><a class="button" href="https://koustabhgoswamicr7.github.io/payment-gateway-loadtest/resume/">See my resume</a> <a class="button plain" href="https://www.linkedin.com/in/koustabh-goswami-kg">LinkedIn</a> <a class="button plain" href="https://github.com/KOUSTABHGOSWAMICR7">GitHub</a></p>
+  <section id="reel" class="wrap">
+    <h2>Three projects in 28 seconds</h2>
+    <video controls muted playsinline preload="metadata" poster="img/video-poster.jpg?v=2" width="1920" height="1080" src="highlights.mp4?v=2" aria-label="Highlights of Payzen, CodeMedia and the AI chatbot. No sound, all text is on screen."></video>
   </section>
 
-  <section aria-labelledby="reel">
-    <h2 id="reel">Three projects in 28 seconds</h2>
-    <video controls muted playsinline preload="metadata" poster="img/video-poster.jpg" width="1920" height="1080" src="highlights.mp4" aria-label="Highlights of Payzen, CodeMedia and the AI chatbot. No sound, all text is on screen."></video>
+  <section id="payzen" class="project pay">
+    <div class="text">
+      <h2>Payzen <span>A payment gateway where a retry never charges twice</span></h2>
+      <p>Takes card, UPI and net banking payments, the way Razorpay does. The bank is simulated, so no real money moves.</p>
+      <ul>
+        <li><b>Safe card details.</b> Every card number is encrypted with its own key.</li>
+        <li><b>Nothing lost in a crash.</b> Events are saved with the payment, then sent to Kafka.</li>
+        <li><b>Tested under load.</b> With 200 users paying at once on one laptop, all 20,000 test payments were accepted.</li>
+      </ul>
+      <p class="made">Java, Spring Boot, Kafka, Redis, PostgreSQL, Kubernetes, React</p>
+      <div class="links"><a class="button" href="https://koustabhgoswamicr7.github.io/payment-gateway-loadtest/demo/">Watch the demo</a><a class="button plain" href="https://github.com/KOUSTABHGOSWAMICR7/payment-gateway-distributed-microservices">Read the code</a></div>
+    </div>
+    <video class="clip" src="payzen.mp4" poster="img/payzen.jpg?v=2" width="1200" height="750" muted loop playsinline preload="none" aria-label="A card payment in Payzen. The same request is sent again and no second payment is started."></video>
   </section>
 
-  <section class="projects" aria-label="Projects">
-    <article class="project wide">
-      <img src="img/payzen.jpg" width="2000" height="1000" loading="lazy" alt="Payzen's test checkout: a payment of 1,250 rupees has been captured, with each step listed.">
-      <div class="text">
-        <div>
-          <h2>Payzen, a payment gateway</h2>
-          <p>Takes card, UPI and net banking payments, the way Razorpay does. It runs as separate services on Kubernetes, each with its own database. The bank is simulated, so no real money moves.</p>
-          <p class="links"><a class="button" href="https://koustabhgoswamicr7.github.io/payment-gateway-loadtest/demo/">Watch the demo</a> <a class="button plain" href="https://github.com/KOUSTABHGOSWAMICR7/payment-gateway-distributed-microservices">Read the code</a></p>
-        </div>
-        <dl>
-          <div><dt>No double charges</dt><dd>Sending the same payment again returns the first one.</dd></div>
-          <div><dt>Safe card details</dt><dd>Every card number is encrypted with its own key.</dd></div>
-          <div><dt>Nothing lost in a crash</dt><dd>Payment events are saved with the payment, then sent to Kafka.</dd></div>
-          <div><dt>Tested under load</dt><dd>With 200 users paying at once on one laptop, all 20,000 test payments were accepted.</dd></div>
-          <div><dt>Built with</dt><dd>Java, Spring Boot, Kafka, Redis, PostgreSQL, Kubernetes, React</dd></div>
-        </dl>
-      </div>
-    </article>
-
-    <article class="project">
-      <img src="img/codemedia.jpg" width="1600" height="1100" loading="lazy" alt="CodeMedia's home page with a post, a like and the live chat open.">
-      <h2>CodeMedia, a social network for developers</h2>
-      <p>People share posts and pictures, comment, add friends and talk in a live chat. Messages are saved, so the last 50 are there when you come back.</p>
-      <p class="made"><b>Built with</b> Node.js, Express, MongoDB, Socket.IO</p>
-      <p class="links"><a class="button plain" href="https://github.com/KOUSTABHGOSWAMICR7/CodeMedia-Social-Media-Platform">Read the code</a></p>
-    </article>
-
-    <article class="project">
-      <img src="img/chatbot.jpg" width="1600" height="1100" loading="lazy" alt="The chatbot explains Git, then says it does not know the weather in Delhi.">
-      <h2>AI chatbot that admits what it doesn’t know</h2>
-      <p>A neural network I trained works out what a message is about, then answers it. It covers 19 topics such as Java, Git and databases, and can set you a coding problem.</p>
-      <p class="made"><b>Built with</b> Python, PyTorch, Flask</p>
-      <p class="links"><a class="button plain" href="https://github.com/KOUSTABHGOSWAMICR7/Projects_2025_AI_Chat_Bot">Read the code</a></p>
-    </article>
+  <section id="codemedia" class="project code">
+    <div class="text">
+      <h2>CodeMedia <span>A social network for developers</span></h2>
+      <p>People share posts and pictures, comment, add friends and talk in a live chat.</p>
+      <ul>
+        <li><b>Chat that stays.</b> Messages are saved, and the last 50 are there when you come back.</li>
+        <li><b>Nobody can pretend to be you.</b> Names in chat come from the signed-in session.</li>
+        <li><b>Tested.</b> 17 automated tests run the real app.</li>
+      </ul>
+      <p class="made">Node.js, Express, MongoDB, Socket.IO</p>
+      <div class="links"><a class="button" href="https://github.com/KOUSTABHGOSWAMICR7/CodeMedia-Social-Media-Platform">Read the code</a></div>
+    </div>
+    <video class="clip" src="codemedia.mp4" poster="img/codemedia.jpg?v=2" width="1200" height="750" muted loop playsinline preload="none" aria-label="Posting in CodeMedia, liking the post and replying in the live chat."></video>
   </section>
 
-  <section class="facts" aria-labelledby="work">
-    <h2 id="work">Experience</h2>
-    <dl>
-      <div><dt>Software engineer, Tata Consultancy Services<span>March 2025 to now</span></dt><dd>I build Java and Spring Boot services. Adding Redis caching took one search from about 10 seconds to under 1 second.</dd></div>
-      <div><dt>Teaching assistant, Coding Ninjas<span>August 2023 to June 2024</span></dt><dd>Helped more than 700 students with Java, data structures and algorithms, one to one. They rated me 4.83 out of 5.</dd></div>
-    </dl>
+  <section id="chatbot" class="project bot">
+    <div class="text">
+      <h2>AI chatbot <span>It admits what it doesn’t know</span></h2>
+      <p>A neural network I trained works out what a message is about, then answers it.</p>
+      <ul>
+        <li><b>19 topics.</b> Java, Python, Git, databases and more.</li>
+        <li><b>No made-up answers.</b> Ask about the weather and it says it doesn’t know.</li>
+        <li><b>Practice built in.</b> It can set you a coding problem.</li>
+      </ul>
+      <p class="made">Python, PyTorch, Flask</p>
+      <div class="links"><a class="button" href="https://github.com/KOUSTABHGOSWAMICR7/Projects_2025_AI_Chat_Bot">Read the code</a></div>
+    </div>
+    <video class="clip" src="chatbot.mp4" poster="img/chatbot.jpg?v=2" width="1200" height="750" muted loop playsinline preload="none" aria-label="The chatbot explains Git, then says it does not know the weather in Delhi."></video>
   </section>
 
-  <section class="facts" aria-labelledby="skills">
-    <h2 id="skills">Skills</h2>
+  <section class="wrap work">
+    <h2>Experience</h2>
+    <div class="jobs">
+      <article><h3>Software engineer</h3><p class="where">Tata Consultancy Services, March 2025 to now</p><p>I build Java and Spring Boot services. Adding Redis caching took one search from about <mark>10 seconds to under 1 second</mark>.</p></article>
+      <article><h3>Teaching assistant</h3><p class="where">Coding Ninjas, August 2023 to June 2024</p><p>Helped more than <mark>700 students</mark> with Java, data structures and algorithms, one to one. They rated me 4.83 out of 5.</p></article>
+    </div>
+  </section>
+
+  <section class="wrap skills">
+    <h2>Skills</h2>
     <dl>
       <div><dt>Backend</dt><dd>Java, Spring Boot, Spring Cloud, Spring Security, REST APIs</dd></div>
       <div><dt>Frontend</dt><dd>JavaScript, React, HTML, CSS</dd></div>
@@ -97,9 +107,10 @@
   </section>
 </main>
 
-<footer>
-  <h2>Want to talk?</h2>
-  <p>The quickest way to reach me is a message on <a href="https://www.linkedin.com/in/koustabh-goswami-kg">LinkedIn</a>.</p>
-</footer>
+<footer><div class="wrap">
+  <h2>Let’s talk</h2>
+  <div class="links"><a class="button" href="https://www.linkedin.com/in/koustabh-goswami-kg">Message me on LinkedIn</a><a class="button plain" href="https://github.com/KOUSTABHGOSWAMICR7">GitHub</a></div>
+</div></footer>
+<script src="art.js"></script><script src="hero.js"></script>
 </body>
 </html>
